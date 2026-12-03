@@ -593,7 +593,7 @@ def execute_readonly_query(
     if not approved_columns:
         raise UnsafeQueryError("No columns are approved for this dataset.")
 
-    database_uri = f"file:{DATABASE_PATH.resolve().as_posix()}?mode=ro"
+    database_uri = DATABASE_PATH.resolve().as_uri() + "?mode=ro"
     connection = sqlite3.connect(database_uri, uri=True, timeout=2)
     connection.row_factory = sqlite3.Row
     deadline = time.monotonic() + QUERY_TIMEOUT_SECONDS

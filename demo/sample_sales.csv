@@ -1,0 +1,13 @@
+order_date,region,product,units,unit_price,status
+2026-01-08,North,Desk lamp,3,42.50,completed
+2026-01-19,South,Notebook set,8,12.00,completed
+2026-02-03,West,Desk lamp,2,42.50,completed
+2026-02-14,East,Monitor stand,4,35.00,completed
+2026-02-27,North,Notebook set,10,12.00,cancelled
+2026-03-05,South,Monitor stand,5,35.00,completed
+2026-03-18,West,Notebook set,6,12.00,completed
+2026-03-26,East,Desk lamp,1,42.50,refunded
+2026-04-02,North,Monitor stand,7,35.00,completed
+2026-04-16,South,Desk lamp,4,42.50,completed
+2026-04-28,West,Monitor stand,3,35.00,cancelled
+2026-05-09,East,Notebook set,12,12.00,completed

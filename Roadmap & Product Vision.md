@@ -654,11 +654,11 @@ permission, or UI behavior.
 **Goal:** Expand beyond supported local document uploads.
 
 Implemented: parsing and indexing for the supported local document
-formats described above. Remaining work: add schema/data-quality checks
-and SQL table registration for structured files; add deduplication,
-versioning, re-indexing, and incremental refresh; introduce connector
-interfaces and source metadata; and add scheduled jobs only when there
-is a real refresh requirement.
+formats described above, plus registration of uploaded CSV/TSV/XLSX/XLSM
+data for local SQLite queries. Remaining work: add schema/data-quality
+checks, deduplication, versioning, re-indexing, and incremental refresh;
+introduce connector interfaces and source metadata; and add scheduled
+jobs only when there is a real refresh requirement.
 
 **Done when:** Each supported format has automated ingestion tests,
 visible status, failure recovery, and documented limitations.
@@ -667,11 +667,12 @@ visible status, failure recovery, and documented limitations.
 
 **Goal:** Make setup reproducible and deployment safer.
 
-Work: - Add CI checks for backend and frontend. - Add environment-based
-configuration and secret handling. - Containerize stable components
-where useful. - Document local installation, backups, upgrades, and
-recovery. - Add HTTPS and production deployment configuration before
-external access. - Test resource use and concurrent requests.
+Implemented for the local MVP: backend tests and frontend lint/build run
+in GitHub Actions; local installation and core configuration are
+documented. Remaining work: document backup/upgrade/recovery procedures;
+review environment secret handling for a deployment; containerize stable
+components where useful; configure HTTPS before external access; and
+test resource use and concurrent requests.
 
 **Done when:** A clean environment can reproduce the documented
 deployment and automated checks pass. Production claims require a
@@ -783,24 +784,23 @@ because it runs locally or produces plausible answers.
 
 ## 14. Immediate next actions
 
-Recommended next sequence:
+The local MVP is now documented in the repository README and can be
+validated with the backend test suite and frontend lint/build checks.
+The next work is release hardening, not implementation of the already
+present spreadsheet query slice.
 
-1.  Verify the current prototype from a clean start.
-2.  Add regression tests for document upload, search, answer generation,
-    source viewing, and deletion.
-3.  Build a small evaluation set for document questions and measure the
-    current RAG baseline.
-4.  Create a fictional SQLite sales database with documented schema and
-    business definitions.
-5.  Implement the first safe Text-to-SQL vertical slice: question →
-    schema context → SQL generation → validation → read-only execution →
-    result table and explanation.
-6.  Add query visibility and test cases before expanding to charts and
-    more databases.
+1.  Keep backend tests and frontend lint/build checks passing in CI.
+2.  Run the manual first-admin, document, dataset grant, and retention
+    flows with disposable local data.
+3.  Build a small fixed RAG and text-to-SQL evaluation set and record
+    quality baselines.
+4.  Complete an independent security review before using sensitive or
+    shared production data.
 
-**Immediate priority:** Validate the current RAG flow, then build the
-SQLite Text-to-SQL MVP. Do not start with a large multi-agent framework
-or a stack of infrastructure services.
+The checked-in `demo/sample_sales.csv` is fictional test/demo data; its
+columns and example questions are documented in the README. Do not treat
+the local MVP as production-ready until deployment, operations, and
+security work is completed for the intended environment.
 
 ## 15. Glossary
 

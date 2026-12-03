@@ -3,7 +3,11 @@ const apiHost =
   typeof window !== "undefined" && window.location.hostname === "localhost"
     ? "localhost"
     : "127.0.0.1";
-export const API_BASE_URL = `http://${apiHost}:8000`;
+export const API_BASE_URL =
+  import.meta.env.VITE_API_BASE_URL ||
+  (typeof window === "undefined"
+    ? "http://127.0.0.1:8000"
+    : `${window.location.protocol}//${apiHost}:8000`);
 let csrfToken = "";
 
 export function setCsrfToken(token: string): void {

@@ -140,9 +140,11 @@ export default function SecurityWorkspace({
 
   useEffect(() => {
     let active = true;
-    setLoading(true);
-    setError("");
-    setSuccess("");
+    const resetFrame = requestAnimationFrame(() => {
+      setLoading(true);
+      setError("");
+      setSuccess("");
+    });
     const load = async () => {
       try {
         if (section === "overview" && admin) {
@@ -202,8 +204,9 @@ export default function SecurityWorkspace({
     void load();
     return () => {
       active = false;
+      cancelAnimationFrame(resetFrame);
     };
-  }, [section, admin, userSearch, auditSearch, auditEventType, auditActor, auditResource, auditStart, auditEnd, auditPage, queryDatasetId]);
+  }, [section, admin, user.role, userSearch, auditSearch, auditEventType, auditActor, auditResource, auditStart, auditEnd, auditPage, queryDatasetId]);
 
   async function runAction(action: () => Promise<void>) {
     setError("");

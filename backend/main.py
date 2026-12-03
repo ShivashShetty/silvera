@@ -43,9 +43,17 @@ from services.structured_data_service import (
 app = FastAPI(
     title="Silvera API",
     description="Secure Enterprise Intelligence",
-    version="0.5.0",
+    version="0.5.1",
 )
 logger = logging.getLogger(__name__)
+ALLOWED_ORIGINS = {
+    origin.strip().rstrip("/")
+    for origin in os.environ.get(
+        "SILVERA_ALLOWED_ORIGINS",
+        "http://localhost:5173,http://127.0.0.1:5173",
+    ).split(",")
+    if origin.strip()
+}
 
 @app.on_event("startup")
 def startup_event():
@@ -54,10 +62,7 @@ def startup_event():
 
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=[
-        "http://localhost:5173",
-        "http://127.0.0.1:5173",
-    ],
+    allow_origins=sorted(ALLOWED_ORIGINS),
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
@@ -69,11 +74,12 @@ MAX_UPLOAD_MB = int(os.environ.get("SILVERA_MAX_UPLOAD_MB", "100"))
 if not 1 <= MAX_UPLOAD_MB <= 500:
     raise ValueError("SILVERA_MAX_UPLOAD_MB must be between 1 and 500.")
 MAX_FILE_SIZE = MAX_UPLOAD_MB * 1024 * 1024
-STRUCTURED_DATABASE_PATH = BASE_DIR / "data" / "structured_data.db"
-ALLOWED_ORIGINS = {
-    "http://localhost:5173",
-    "http://127.0.0.1:5173",
-}
+STRUCTURED_DATABASE_PATH = Path(
+    os.environ.get(
+        "SILVERA_STRUCTURED_DATABASE",
+        str(BASE_DIR / "data" / "structured_data.db"),
+    )
+)
 SESSION_COOKIE = "silvera_session"
 CSRF_COOKIE = "silvera_csrf"
 SESSION_COOKIE_PATH = "/api"
@@ -785,7 +791,7 @@ def list_datasets(request: Request):
         policy, permitted_columns = access
         try:
             registry = sqlite3.connect(
-                f"file:{STRUCTURED_DATABASE_PATH.resolve().as_posix()}?mode=ro",
+                STRUCTURED_DATABASE_PATH.resolve().as_uri() + "?mode=ro",
                 uri=True,
                 timeout=5,
             )
@@ -915,7 +921,7 @@ def _read_dataset_metadata(table_name: str) -> dict | None:
     if not STRUCTURED_DATABASE_PATH.is_file():
         return None
     connection = sqlite3.connect(
-        f"file:{STRUCTURED_DATABASE_PATH.resolve().as_posix()}?mode=ro",
+        STRUCTURED_DATABASE_PATH.resolve().as_uri() + "?mode=ro",
         uri=True,
         timeout=5,
     )

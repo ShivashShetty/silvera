@@ -555,15 +555,16 @@ function AnimatedAnswer({
     animate ? 0 : content.length
   );
   useEffect(() => {
+    let resetFrame = 0;
     if (!animate) {
-      setVisibleLength(content.length);
-      return;
+      resetFrame = requestAnimationFrame(() => setVisibleLength(content.length));
+      return () => cancelAnimationFrame(resetFrame);
     }
     let currentLength = 0;
     let lastTime = 0;
     let frameId = 0;
     let cancelled = false;
-    setVisibleLength(0);
+    resetFrame = requestAnimationFrame(() => setVisibleLength(0));
     if (content.length === 0) {
       onTypingComplete();
       return;
@@ -587,6 +588,7 @@ function AnimatedAnswer({
     frameId = requestAnimationFrame(revealText);
     return () => {
       cancelled = true;
+      cancelAnimationFrame(resetFrame);
       cancelAnimationFrame(frameId);
     };
   }, [content, animate, onTypingComplete]);
@@ -771,8 +773,8 @@ function App() {
   }, []);
   useEffect(() => {
     if (!selectedSource) {
-      setSourcePageCount(null);
-      return;
+      const frame = requestAnimationFrame(() => setSourcePageCount(null));
+      return () => cancelAnimationFrame(frame);
     }
     let cancelled = false;
     getDocuments()
@@ -791,22 +793,22 @@ function App() {
     return () => {
       cancelled = true;
     };
-  }, [selectedSource?.document_id]);
+  }, [selectedSource]);
   useEffect(() => {
     const isPdf = selectedSource?.filename.toLocaleLowerCase().endsWith(".pdf") ?? false;
-    setPdfLoading(Boolean(isPdf));
-    setPdfError("");
-    setPdfPageCount(null);
-    setSourcePageText("");
-    setSourcePageError("");
-    setSourcePageLoading(false);
-    if (!selectedSource || isPdf) {
-      return;
-    }
+    let resetFrame = requestAnimationFrame(() => {
+      setPdfLoading(Boolean(isPdf));
+      setPdfError("");
+      setPdfPageCount(null);
+      setSourcePageText("");
+      setSourcePageError("");
+      setSourcePageLoading(false);
+    });
+    if (!selectedSource || isPdf) return () => cancelAnimationFrame(resetFrame);
     let cancelled = false;
     const pageNumber =
       (selectedSource as AskSource & { page_number?: number | null }).page_number ?? 1;
-    setSourcePageLoading(true);
+    resetFrame = requestAnimationFrame(() => setSourcePageLoading(true));
     getDocumentPage(selectedSource.document_id, pageNumber)
       .then((page) => {
         if (cancelled) return;
@@ -823,11 +825,10 @@ function App() {
       });
     return () => {
       cancelled = true;
+      cancelAnimationFrame(resetFrame);
     };
   }, [
-    selectedSource?.document_id,
-    selectedSource?.filename,
-    (selectedSource as (AskSource & { page_number?: number | null }) | null)?.page_number,
+    selectedSource,
   ]);
 
   // Draw highlight rectangles from the real PDF text geometry. CSS Custom
@@ -841,7 +842,7 @@ function App() {
       pdfLoading
     ) return;
 
-      let overlayElements: HTMLDivElement[] = [];
+    const overlayElements: HTMLDivElement[] = [];
     const timer = window.setTimeout(() => {
       const pageElement = viewer.querySelector<HTMLElement>(".react-pdf__Page");
       const textLayer = viewer.querySelector<HTMLElement>(".react-pdf__Page__textContent");
@@ -961,13 +962,7 @@ function App() {
       window.clearTimeout(timer);
       overlayElements.forEach((element) => element.remove());
     };
-  }, [
-    selectedSource?.document_id,
-    (selectedSource as (AskSource & { page_number?: number | null }) | null)?.page_number,
-    selectedSource?.passage,
-    selectedSource?.filename,
-    pdfLoading,
-  ]);
+  }, [selectedSource, pdfLoading]);
 
   // Scroll only the conversation panel to the latest submitted prompt.
   useLayoutEffect(() => {

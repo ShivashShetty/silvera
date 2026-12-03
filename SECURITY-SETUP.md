@@ -61,11 +61,15 @@ answer model. Dataset query grants can limit the visible columns.
 | `SILVERA_MAX_UPLOAD_MB` | `100` | Per-file upload limit in MiB; allowed range is 1–500 |
 | `SILVERA_SESSION_TTL_HOURS` | `12` | Session lifetime, clamped to 1 hour through 30 days |
 | `SILVERA_COOKIE_SECURE` | `false` | Set to `true` when serving over HTTPS to mark auth cookies Secure |
+| `SILVERA_ALLOWED_ORIGINS` | `http://localhost:5173,http://127.0.0.1:5173` | Comma-separated browser origins allowed by the API and CSRF checks |
+| `VITE_API_BASE_URL` | `http://<frontend-host>:8000` | Frontend build-time URL for the API |
 
-Set variables in the process environment before starting the API. Use
-HTTPS and `SILVERA_COOKIE_SECURE=true` for a deployment behind a properly
-configured TLS endpoint. Do not expose the development server directly to
-the public internet.
+Set variables in the process environment before starting the API. For a
+different frontend origin, set `SILVERA_ALLOWED_ORIGINS` to the exact
+comma-separated origins and configure the frontend API base URL as needed.
+Use HTTPS and `SILVERA_COOKIE_SECURE=true` behind a properly configured TLS
+endpoint. Do not expose the development server directly to the public
+internet.
 
 The upload limit defaults to 100 MiB per file. For example, set
 `$env:SILVERA_MAX_UPLOAD_MB = "200"` in the API's PowerShell window before
@@ -99,12 +103,12 @@ by `/api/status` so the Documents page displays the configured value.
   does not wait for the full indexing job. The Documents page reports
   indexing progress and any indexing failure. Larger uploads can still
   take time and need adequate disk, memory, and CPU resources.
-- SQL-specific spreadsheet table registration/ingestion is not
-  implemented in this checked-out source. SQL can use only datasets
-  already registered in the configured structured-data database.
-- The origin allowlist is currently fixed to the two local development
-  origins. Production deployment needs an intentional origin and proxy
-  configuration.
+- Uploaded CSV/TSV/XLSX/XLSM files are registered for spreadsheet SQL in
+  the configured local SQLite database. Silvera does not connect to
+  external databases.
+- The origin allowlist defaults to the two local development origins and
+  can be changed with `SILVERA_ALLOWED_ORIGINS`. Production deployment
+  still needs intentional proxy, host, and origin configuration.
 - The application has not been independently penetration-tested or
   reviewed for production deployment. Plan backups, monitoring,
   infrastructure-level rate limiting, HTTPS, dependency review, and

@@ -248,7 +248,7 @@ def _import_legacy_resources(
 
     if structured_db_path.is_file():
         source = sqlite3.connect(
-            f"file:{structured_db_path.resolve().as_posix()}?mode=ro",
+            structured_db_path.resolve().as_uri() + "?mode=ro",
             uri=True,
         )
         try:
@@ -290,7 +290,7 @@ def _import_legacy_resources(
 
     if conversation_db_path.is_file():
         source = sqlite3.connect(
-            f"file:{conversation_db_path.resolve().as_posix()}?mode=ro",
+            conversation_db_path.resolve().as_uri() + "?mode=ro",
             uri=True,
         )
         try:

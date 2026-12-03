@@ -29,23 +29,25 @@ class TextExtractor(BaseExtractor):
         except UnicodeDecodeError:
             text = file_bytes.decode("utf-8", errors="replace")
 
-        chunks = [chunk.strip() for chunk in text.splitlines() if chunk.strip()]
-        sections = [
-            ExtractionSection(
-                title=f"Text block {index}",
-                text=chunk,
-                section_type="text",
-                order=index,
-            )
-            for index, chunk in enumerate(chunks, start=1)
-            if chunk
-        ]
+        cleaned_text = text.strip()
+        sections = (
+            [
+                ExtractionSection(
+                    title="Document text",
+                    text=cleaned_text,
+                    section_type="text",
+                    order=1,
+                )
+            ]
+            if cleaned_text
+            else []
+        )
 
         return ExtractionResult(
             document_id=(metadata or {}).get("document_id", ""),
             filename=filename or "document.txt",
             file_type="text",
-            extracted_text=text.strip(),
+            extracted_text=cleaned_text,
             sections=sections,
             tables=[],
             metadata={"content_type": "text/plain"},

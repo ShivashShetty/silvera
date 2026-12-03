@@ -14,6 +14,8 @@ class MultiFormatExtractionTests(unittest.TestCase):
         result = extract_document(file_bytes=b"Alpha beta\nGamma delta", filename="notes.txt")
         self.assertEqual(result.file_type, "text")
         self.assertIn("Alpha beta", result.extracted_text)
+        self.assertEqual(len(result.sections), 1)
+        self.assertEqual(result.sections[0].text, result.extracted_text)
 
     def test_csv_extractor_preserves_table_rows(self):
         result = extract_document(file_bytes=b"name,age\nAda,42\nGrace,37\n", filename="people.csv")
